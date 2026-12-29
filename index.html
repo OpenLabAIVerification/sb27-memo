@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SB 27: What It Takes to Verify the Compute Cap</title>
+<meta name="author" content="Ondřej Kubů, Michael Asiedu Asare">
+<style>
+:root{--ink:#1d2430;--soft:#566072;--line:#d9dee6;--box:#f4f6f9;--link:#1f4f8f;--bg:#fff}
+@media (prefers-color-scheme:dark){:root{--ink:#e4e8ee;--soft:#a3adbb;--line:#38414e;--box:#1d232c;--link:#8db8f0;--bg:#14181e}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Times New Roman",serif}
+main{max-width:44rem;margin:0 auto;padding:3rem 1.25rem 4rem}
+h1,h2,h3,.meta,nav{font-family:system-ui,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.25}
+h1{font-size:2rem;margin:0 0 .6rem}
+h2{font-size:1.45rem;margin:2.8rem 0 .8rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+h3{font-size:1.1rem;margin:1.8rem 0 .5rem}
+a{color:var(--link);overflow-wrap:anywhere}
+.meta{color:var(--soft);font-size:.95rem;margin:0 0 1.5rem}
+.authors{background:var(--box);border:1px solid var(--line);border-radius:6px;padding:.4rem 1.2rem;font-size:.95rem}
+li{margin:.35rem 0}
+.footnote{font-size:.9rem;color:var(--soft)} .footnote hr{border:0;border-top:1px solid var(--line);margin-top:2.5rem}
+@media print{
+ @page{size:A4;margin:22mm 20mm}
+ :root{--ink:#000;--soft:#444;--line:#ccc;--box:#f4f6f9;--link:#1f4f8f;--bg:#fff}
+ body{font-size:10.5pt;line-height:1.45} main{max-width:none;padding:0} .noprint{display:none}
+ h1{font-size:20pt} h2{font-size:14pt;margin-top:1.6rem} h3{font-size:11.5pt}
+ h2,h3{break-after:avoid} li{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>SB 27: What It Takes to Verify the Compute Cap</h1>
+<p class="meta">December 2026<span class="noprint"> · <a href="sb27-memo.pdf">PDF</a></span></p>
+<div class="authors">
+<p><strong>Authors</strong></p>
+<p>Ondřej Kubů (Research Volunteer, General-Purpose AI Policy Lab)</p>
+<p>Michael Asiedu Asare (Research Fellow, Biomedical Technologies Lab)</p>
+<p>This work forms part of a broader effort driven by the <em>Efficient Open Source Verification of Frontier AI</em> research community, which brings together around a hundred researchers and engineers dedicated to designing and implementing verification mechanisms. The community is available to share its expertise on any further questions and to direct you to the most relevant specialists for your needs.</p>
+<p>Contact: Ondřej Kubů, <a href="mailto:ondrej.kubu@seznam.cz">ondrej.kubu@seznam.cz</a></p>
+</div>
+<h2 id="bottom-line">Bottom line</h2>
+<p>SB 27 limits the amount of computing power<sup id="fnref:1"><a class="footnote-ref" href="#fn:1">1</a></sup> that very large frontier developers can use for covered research and development (§ 22757.22(a)), the compute cap. It also requires reporting and then independent verification (§ 22757.20).</p>
+<p>A compute cap can only be enforced if developers' records clearly show how they used and classified their computing power. Developers must record chip-hours and how they classified them from the start of the cap to make independent verification possible.</p>
+<p>The implementation period, from April 2027 to October 2028, is key for collecting records that cannot be recreated later. The bill should let the Office of Emergency Services (OES) require four things from the start:</p>
+<ol>
+<li><strong>Tamper-evident records from day one.</strong> Developers send OES a monthly or more frequent digital fingerprint (hash)<sup id="fnref:2"><a class="footnote-ref" href="#fn:2">2</a></sup> of their compute records to make later modifications detectable.</li>
+<li><strong>Chip-hours reported alongside operations.</strong> Cloud invoices (for rented compute) and scheduling logs (such as Slurm or Kubernetes job records) already record chip-hours. Independent verification organizations (henceforth verifiers) can check whether these agree with each other and with the reported counts of integer or floating-point operations (§ 22757.20(a)(1)(C)). A false report would require consistent changes to all of these records, which are sometimes kept by different teams or companies.</li>
+<li><strong>Common classification rules.</strong> Developers assign each task a category (§ 22757.20(a)(1)(C)) under shared rules set by OES. Verifiers can then check selected tasks in detail.</li>
+<li><strong>Verifiable history of model versions.</strong> Developers submit a fingerprint of the model to OES at each relevant change, and each task record states the fingerprint of the model it used. Developers then cannot credibly backdate a change, and verifiers can check whether a model was used for restricted work during the restricted operation period (the period after a model weight change when operation of the model is restricted, § 22757.22(b)).</li>
+</ol>
+<p>Without these kinds of evidence, neither developers nor verifiers can credibly show whether the cap was respected in its first 18 months.</p>
+<h2 id="verification-gaps">Verification gaps</h2>
+<h3 id="task-categories">Task categories</h3>
+<p>The same computation can serve more than one purpose. For example, a developer may run its model to find vulnerabilities in its own software, then use the results to train the next model. This counts as covered research and development if safety and security work must be “solely” for that purpose (§ 22757.11(s)), but perhaps not if its “primary purpose” decides (§ 22757.20(a)(1)(D)). Serving customers raises a similar question: it counts as covered research and development if the developer intends to, or reasonably expects to, train a frontier model on the resulting data (§ 22757.11(u)(2)(C)).</p>
+<p>Without common rules, two developers could classify the same work differently and report different shares of covered research and development. A verifier could not tell whether the shares differ because of what they do or how they count it. Common classification rules set by OES, with the basis for each classification recorded in the task records, would let verifiers tell the two apart (Appendix A, Sections 1 and 3).</p>
+<h3 id="the-evidence-may-arrive-too-late">The evidence may arrive too late</h3>
+<p>The compute cap applies from April 1, 2027 (§ 22757.22(a)(1)). The first frontier visibility report is due by May 5, 2027 and covers the preceding 30 days, roughly the month of April (§ 22757.20(b)). Independent verification of reports is required from October 1, 2028 (§ 22757.20(a)(2)), thereby creating a gap between the start of the compute cap and the start of independent verification. In between, developers must publish monthly frontier visibility reports, but the bill does not require them to keep the underlying records. For a verifier to validate the 2027 figures in 2028, OES needs to specify early which underlying records developers should keep.</p>
+<h3 id="the-restricted-operation-period-needs-a-verifiable-start-date">The restricted operation period needs a verifiable start date</h3>
+<p>For a set number of days after a model’s weights were last changed, the bill restricts how developers may operate that model (§ 22757.22(b)). To make that date checkable, OES could ask developers to submit a hash of the model weights when they change.</p>
+<h2 id="further-details">Further details</h2>
+<p>Appendix A covers records, measurement, classification, and version tracking in detail. Appendix B lists the steps before October 2028. A public post with the technical details will follow. We and colleagues working on AI compute verification are happy to help with bill language or technical questions.</p>
+<p>Corresponding author: Ondřej Kubů (<a href="mailto:ondrej.kubu@seznam.cz">ondrej.kubu@seznam.cz</a>).</p>
+<h2 id="appendix-a-what-would-make-the-cap-checkable">Appendix A: What would make the cap checkable?</h2>
+<p>The following measures would give the Office of Emergency Services (OES) and independent verifiers a stronger evidentiary basis for checking reported uses of computing power.</p>
+<h3 id="1-require-developers-to-preserve-task-level-compute-records-from-the-start">1. Require developers to preserve task-level compute records from the start</h3>
+<p>Developers should preserve records of each task from April 1, 2027, rather than reconstructing them when reports are due. At a minimum, records should identify:</p>
+<ul>
+<li>The hardware used, including the type and number of chips or accelerators.</li>
+<li>The duration of the task.</li>
+<li>The project the task belongs to.</li>
+<li>The fingerprint of the model used (see <a href="#4-keep-a-verifiable-history-of-model-versions">Section 4</a> for more on this point).</li>
+<li>The category assigned to the task.</li>
+<li>The basis for that classification, linked to any relevant approval or documented decision at the task, subproject, or project level, allowing developers to place meaningful human oversight higher in the project hierarchy rather than generating boilerplate per-task sign-offs, while still giving verifiers a clear, traceable link from each task to its governing approval.</li>
+<li>The measurement method and any estimate or adjustment applied.</li>
+</ul>
+<p>These records should be kept on write-once storage that neither staff nor the models can alter or delete, in a form that allows later examination. Developers should also submit regular cryptographic commitments to OES, such as monthly or more frequent hashes of individual record segments, or a Merkle root covering the full set so they can lock in a broad body of records at the time of activity while later revealing only specific portions for verification without exposing unrelated data. A hash is a short digital fingerprint of a file or dataset. If the underlying records change, the hash will almost always change as well. A Merkle root is a single hash computed from the hashes of all the individual records. Hashing helps establish that records presented later are the same records that were committed earlier. It does not show that the records were complete or accurate, which verifiers have to check separately, for example against provider invoices or telemetry signed by the hardware.</p>
+<p>OES should determine what records developers must preserve, how frequently commitments must be submitted, and how the underlying records will be made available to authorized verifiers.</p>
+<h3 id="2-establish-a-common-measurement-framework">2. Establish a common measurement framework</h3>
+<p>Developers should use a common framework for reporting computing power. The framework should specify required measurements, permitted estimation methods, and how uncertainty must be disclosed.</p>
+<p>Operations should remain part of the reporting framework, but they should not be treated as the only useful measure. Chip-hours, for example, can provide a practical measure of accelerator usage and can be directly checked against infrastructure scheduling records and provider invoices.</p>
+<p>Measuring operations does not adequately represent memory-intensive workloads. Inference is often constrained more by how fast chips can read data from memory than by arithmetic operations. A system can therefore consume substantial computing resources while performing relatively few operations. Whether to combine operations and memory use in one measure or to use several is an open question. OES should settle it with technical experts before independent verification begins, though it may not be possible to resolve this in time.</p>
+<p>The standard should also specify:</p>
+<ul>
+<li>Which measurements must be reported directly.</li>
+<li>When estimates are permitted.</li>
+<li>What assumptions must accompany an estimate.</li>
+<li>How measurement uncertainty should be reported.</li>
+<li>How changes in measurement methodology should be documented.</li>
+<li>How reports should remain comparable across reporting periods and developers.</li>
+</ul>
+<p>The cap limits the share of total computing power used for covered research and development, so developers must measure both in a consistent way.</p>
+<h3 id="3-clarify-the-boundaries-between-categories">3. Clarify the boundaries between categories</h3>
+<p>OES should establish common classification rules for activities that are difficult to assign to a single category. Three questions deserve attention:</p>
+<ol>
+<li>What evidence is sufficient to establish that an activity qualifies as safety and security work, especially where the activity has more than one purpose?</li>
+<li>When does serving customers become covered research and development because the developer intends to, or reasonably expects to, train a frontier model on the resulting data?</li>
+<li>How should internal activities that are not research and development, such as legal, human resources, and ordinary business operations, be classified?</li>
+</ol>
+<p>Some activities will fit more than one category. Developers should document why they chose one in the task-level records (Section 1), so that verifiers can check whether the decision follows the common rules.</p>
+<p>The bill should settle whether safety and security work must be “solely” or only primarily for that purpose. OES could settle the rest by regulation.</p>
+<h3 id="4-keep-a-verifiable-history-of-model-versions">4. Keep a verifiable history of model versions</h3>
+<p>Developers should maintain a version history for frontier models covered by the bill and submit a cryptographic fingerprint of the model to OES at each relevant change. Together, these records link each model version to the date its model weights last changed and to the tasks that used it.</p>
+<p>For each change, the version history should record the date, the model and version identifiers, and the nature of the change. It should also list any adapters, quantized versions, or other components that affect the running model. The weights should have their own fingerprint, because the restricted operation period runs from the last model weight change (§ 22757.22(b)), while other parts of the production stack may change more rapidly. The other components should be fingerprinted separately. A standard hash function such as SHA-256 can be used to generate the fingerprints, which do not reveal the model weights.</p>
+<p>A fingerprint shows that a model existed when the fingerprint was submitted, but not how long it had existed before that. A developer could therefore use a new model internally before declaring it. The fingerprints in the task records (Section 1) make this harder to hide, especially if training tasks give the fingerprint of the model at both start and end. Verifiers could then look for tasks that use undeclared models and for gaps in the training history, and examine selected tasks in detail.</p>
+<h2 id="appendix-b-what-needs-to-happen-before-october-2028">Appendix B: What needs to happen before October 2028?</h2>
+<p>The implementation period runs from the start of the cap in April 2027 to the start of independent verification in October 2028. The Office of Emergency Services (OES) should use it to build the evidence for later verification, in this order:</p>
+<h3 id="before-and-from-april-2027">Before and from April 2027</h3>
+<ul>
+<li>Establish the minimum task-level records developers must preserve.</li>
+<li>Set a common format for reporting computing power.</li>
+<li>Require documentation of classification decisions and estimation methods.</li>
+<li>Establish a process for recording model-weight changes and model versions.</li>
+<li>Begin preserving records from the start of the cap.</li>
+</ul>
+<h3 id="during-2027-and-2028">During 2027 and 2028</h3>
+<ul>
+<li>Require regular reporting in a consistent format.</li>
+<li>Review whether the frontier visibility reports use consistent formats and methods, so that problems are fixed before independent verification begins.</li>
+<li>Clarify ambiguous category classifications.</li>
+<li>Establish how underlying records will be accessed and examined.</li>
+<li>Define the respective responsibilities and access arrangements for independent verification organizations and embedded evaluators.</li>
+</ul>
+<h3 id="before-independent-verification-begins">Before independent verification begins</h3>
+<ul>
+<li>Confirm that developers have preserved the records needed to examine earlier reporting periods. This confirmation should go beyond a bare storage or hash check, which only shows that a file still exists or has not changed rather than that it is complete and usable. Instead, the bill should let OES or an authorized reviewer run a pre-verification spot check on randomly selected windows from 2027–2028 to confirm four things: 1) the retrieved records match developers’ earlier cryptographic commitments; 2) the files decrypt cleanly with all required task-level fields populated; 3) internal identifiers (such as project codes, cluster names, and model IDs) still resolve against the lookup tables in force at the time; and 4) the corresponding external cross-checks such as billing invoices, scheduler logs, and model-weight histories were retained for the same periods.</li>
+<li>Test whether reported computing power can be reconciled with underlying infrastructure records.</li>
+<li>Confirm that model-version records can establish the relevant dates and versions.</li>
+<li>Ensure that verification organizations have a clear process for examining discrepancies and reporting their findings.</li>
+</ul>
+<p>These measures cannot be postponed until October 2028. By then, it will be too late to collect reliable evidence for the earlier period. Running the tests well before then (ideally by mid-2027) catches broken schemas, orphaned metadata, and incomplete logging while there is still time to fix the pipeline.</p>
+<h2 id="selected-sources">Selected sources</h2>
+<ul>
+<li><a href="https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202720280SB27">SB 27</a>, as introduced December 7, 2026 (especially §§ 22757.20–22757.22 and 22757.24).</li>
+<li><a href="https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202720280AB1">AB 1 (ASSURE Act)</a>, as introduced December 7, 2026.</li>
+<li><a href="https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260SB53">SB 53 (Transparency in Frontier Artificial Intelligence Act)</a>, signed into law September 29, 2025.</li>
+<li>AI Futures, <a href="https://blog.aifutures.org/p/analyzing-sb-27-keeping-human-control">“Analyzing SB 27.”</a></li>
+<li>Heim et al. (2024), <a href="https://arxiv.org/abs/2403.08501">“Governing Through the Cloud.”</a></li>
+<li>Pope et al. (2022), <a href="https://arxiv.org/abs/2211.05102">“Efficiently Scaling Transformer Inference.”</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6962">Certificate Transparency, RFC 6962</a>.</li>
+<li><a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final">NIST FIPS 180-4, Secure Hash Standard</a>.</li>
+</ul>
+<div class="footnote">
+<hr />
+<ol>
+<li id="fn:1">
+<p>SB 27 defines computing power as the total quantity of integer or floating-point operations used for an activity or set of activities, not as a rate such as operations per second. See SB 27 § 22757.11(d). This document uses the term in that sense.&#160;<a class="footnote-backref" href="#fnref:1" title="Jump back to footnote 1 in the text">&#8617;</a></p>
+</li>
+<li id="fn:2">
+<p>A hash is the output of a cryptographic hash function, an algorithm that produces a practically unique fingerprint of a piece of data without revealing it, since the data cannot be reconstructed from its hash.&#160;<a class="footnote-backref" href="#fnref:2" title="Jump back to footnote 2 in the text">&#8617;</a></p>
+</li>
+</ol>
+</div>
+</main>
+</body>
+</html>
